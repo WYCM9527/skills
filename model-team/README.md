@@ -2,16 +2,17 @@
 
 Cursor 按需触发的多模型协作工作流。平时默认不介入，只在输入 `/model-team` 或明确说出「开启多模型协作」「用多模型协作来做」时启用，配合 Plan 模式按「规划 → 拍板 → 执行」跑完大任务。
 
-## 角色分工
+## 角色分工与阶段模型
 
-| 角色 | 位置 | 默认模型 | 职责 |
-| --- | --- | --- | --- |
-| 主代理 | 当前对话 | 当前所选模型（建议 Claude Opus） | 听懂需求、拆解任务、前端与视觉实现、验收子代理产物、向用户汇报 |
-| `advisor` | 子代理（只读） | `gemini-4-neon-xhigh` | 大方案独立给第二份方案；拍板前审流程与文案草稿、实现后按需补审新增部分（不评视觉） |
-| `backend-worker` | 子代理 | `claude-opus-5-5-max` | 接口已定死、与页面无关的成块后端、算法、数据处理与性能优化 |
-| `browser-worker` | 子代理 | `claude-opus-5-5-max` | 多步或需登录后台的网页操作、多来源大型联网调研（规划阶段只看不改） |
+| 角色 | 位置 | 适用阶段 | 默认模型 | 职责 |
+| --- | --- | --- | --- | --- |
+| 主代理 | 当前对话 | 规划阶段 / 执行阶段 | 规划选 `Fable 5.2 max`；执行设 `Opus 5.5` | 听懂需求、拆解任务、出计划、前端与视觉实现、验收子代理产物、向用户汇报 |
+| `advisor` | 子代理（只读） | 规划阶段 + 执行补审 | `gemini-4-carbon-high` | 大方案独立给第二份方案；拍板前审流程与文案草稿、实现后按需补审新增部分（不评视觉） |
+| `research-worker` | 子代理（固定只看不改） | 规划阶段 + 执行阶段 | `claude-opus-5-5-high` | 多来源大型联网调研、进已登录的后台只看现状（保留浏览器 MCP，始终只看不改） |
+| `backend-worker` | 子代理 | 仅执行阶段 | `claude-opus-5-5-max` | 接口已定死、与页面无关的成块后端、算法、数据处理与性能优化 |
+| `browser-worker` | 子代理 | 仅执行阶段 | `claude-opus-5-5-max` | 要登录后台的网页操作、多步或跨网站的流程、需反复尝试的网页交互 |
 
-配套的三个子代理定义在 `assets/agents/` 下，需要一并放入 Cursor 的 `agents/` 目录。
+配套的四个子代理定义在 `assets/agents/` 下，需要一并放入 Cursor 的 `agents/` 目录。
 
 ## 安装
 
@@ -24,7 +25,7 @@ git clone https://github.com/WYCM9527/skills.git /tmp/wycm9527-skills
 bash /tmp/wycm9527-skills/model-team/scripts/install.sh
 ```
 
-默认写入 `~/.cursor/skills/model-team/` 和 `~/.cursor/agents/{advisor,backend-worker,browser-worker}.md`。
+默认写入 `~/.cursor/skills/model-team/` 和 `~/.cursor/agents/{advisor,research-worker,backend-worker,browser-worker}.md`。
 
 若使用 Cursor CLI（CLI 不读取 `~/.cursor/agents/`）或只想对单个项目启用，改用 `--project` 写入项目目录：
 
@@ -45,10 +46,11 @@ bash ~/.cursor/skills/model-team/scripts/install.sh --agents-only
 
 ## 使用
 
-1. 按 `Shift+Tab` 切到 Plan 模式，输入 `/model-team` 加你的需求（或在消息里写「用多模型协作来做」）。
-2. 规划阶段主代理按需调用 `browser-worker`（只看不改）和 `advisor`（独立方案 + 审流程与文案草稿），把分工写成待办放进计划。
-3. 你确认计划并在本机点击 `Build`（不要选 `Build in Cloud`，云端 VM 读不到用户目录里的子代理）。
-4. 执行阶段主代理后台派发 `backend-worker`、自己完成前端，并对计划外新增的文案与交互做一次补审后汇报。
+1. **一次性设置 Build 执行模型**：在计划卡片 `Build` 按钮旁的下拉菜单中，把执行计划使用的模型从默认的跟随聊天模型改为 `Opus 5.5`（Cursor 会保存在 `plan-execution` 配置槽位，之后每次点 `Build` 自动切换；若你当前界面布局里 `Build` 按钮旁没有该菜单，则在点 `Build` 前手动把聊天模型切回 `Opus 5.5`）。
+2. **切到 Plan 模式并发起需求**：按 `Shift+Tab` 切到 Plan 模式，在模型选择器中选 `Fable 5.2 max`，输入 `/model-team` 加你的需求（或在消息里写「用多模型协作来做」）。若忘了切模型，主代理会提醒一次并继续往下做。
+3. **规划阶段双轨与预审**：主代理按需调用 `research-worker`（固定只看不改）查资料或看已登录后台现状，并调用 `advisor`（独立方案 + 审流程与文案草稿），把分工写成待办放进计划。
+4. **对着计划拍板**：确认计划后在本机点击 `Build`（不要选 `Build in Cloud`，云端 VM 读不到用户目录里的子代理），主代理自动（或手动）切到 `Opus 5.5` 进入执行阶段。
+5. **并行实现、补审与验收**：主代理后台派发 `backend-worker` / `browser-worker`（遇到新调研仍派 `research-worker`），自己完成前端，对计划外新增的文案与交互做一次 `advisor` 补审后验收汇报。
 
 ## 目录结构
 
@@ -57,10 +59,11 @@ model-team/
 ├── SKILL.md                       # 协作分工与规划/拍板/执行节奏
 ├── README.md                      # 安装与使用说明
 ├── scripts/
-│   └── install.sh                 # 安装技能与三个配套子代理
+│   └── install.sh                 # 安装技能与四个配套子代理
 └── assets/
     └── agents/
         ├── advisor.md
+        ├── research-worker.md
         ├── backend-worker.md
         └── browser-worker.md
 ```

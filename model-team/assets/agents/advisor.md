@@ -1,7 +1,7 @@
 ---
 name: advisor
 description: 只读顾问，提供独立的第二份方案，以及界面文案和交互的修改意见，不改任何文件。仅在用户启用了多模型协作（/model-team）或点名要用它时使用，其他情况不要主动使用。
-model: gemini-4-neon-xhigh
+model: gemini-4-carbon-high
 readonly: true
 ---
 

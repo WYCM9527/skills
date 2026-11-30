@@ -9,7 +9,7 @@ Usage:
 Options:
   --user            安装到用户目录 ${CURSOR_CONFIG_DIR:-~/.cursor}/（默认）
   --project <dir>   安装到指定项目目录 <dir>/.cursor/（适用于 Cursor CLI 或单项目）
-  --agents-only     仅安装三个配套子代理（技能已通过 npx skills 等方式安装时使用）
+  --agents-only     仅安装四个配套子代理（技能已通过 npx skills 等方式安装时使用）
   -h, --help        显示帮助
 EOF
 }
@@ -67,10 +67,10 @@ AGENTS_DST_DIR="${CURSOR_ROOT}/agents"
 SKILL_DST_DIR="${CURSOR_ROOT}/skills/model-team"
 
 mkdir -p "${AGENTS_DST_DIR}"
-for agent_file in advisor.md backend-worker.md browser-worker.md; do
+for agent_file in advisor.md research-worker.md backend-worker.md browser-worker.md; do
   cp "${SKILL_SRC_DIR}/assets/agents/${agent_file}" "${AGENTS_DST_DIR}/${agent_file}"
 done
-echo "Installed subagents -> ${AGENTS_DST_DIR}/{advisor,backend-worker,browser-worker}.md"
+echo "Installed subagents -> ${AGENTS_DST_DIR}/{advisor,research-worker,backend-worker,browser-worker}.md"
 
 if [ "${AGENTS_ONLY}" -eq 0 ]; then
   mkdir -p "${SKILL_DST_DIR}"
