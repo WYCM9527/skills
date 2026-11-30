@@ -1,4 +1,4 @@
 interface:
   display_name: "小白教程（飞书）"
-  short_description: "把一件事写成不懂代码的人能照着做成的教程，直接建成飞书云文档"
-  default_prompt: "使用 $write-tutorial 根据我提供的主题或资料，写一篇不懂代码的人能照着做成的教程，并直接建成飞书云文档。"
+  short_description: "把一件事写成非设计、非开发背景的人也能照着做成的教程，直接建成飞书云文档"
+  default_prompt: "使用 $write-tutorial 根据我提供的主题或资料，写一篇非设计、非开发背景的人能照着做成的教程，并直接建成飞书云文档。"
