@@ -1,4 +1,0 @@
-interface:
-  display_name: "教程文档写作"
-  short_description: "默认按飞书四段式骨架，用 Cursor/Codex 作执行器杠杆，写面向非技术读者的可上手教程"
-  default_prompt: "使用 $write-md 分析我的主题或资料；方向明确后按默认四段式骨架写成面向非技术读者的教程，以 Cursor/Codex 作默认执行器杠杆，教会可迁移 Prompt，并完成飞书排版二次审查后再交付。"
